@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>味觉人格生成器</title>
+    <link rel="stylesheet" href="./styles.css?v=stars-fix" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="panel intro-panel" id="introPanel">
+        <div class="brand-row">
+          <span class="mark">味</span>
+          <div>
+            <p class="eyebrow">Taste Type Indicator</p>
+            <h1>味觉人格生成器</h1>
+          </div>
+        </div>
+        <p class="intro-copy">
+          用食物喜好、口味偏向和搭配接受度，生成一份有点荒诞但很认真观察你的味觉人格。
+        </p>
+        <button class="primary-action" id="startBtn" type="button">开始测试</button>
+      </section>
+
+      <section class="panel quiz-panel is-hidden" id="quizPanel" aria-live="polite">
+        <div class="quiz-top">
+          <div>
+            <p class="eyebrow" id="questionType">食物偏好</p>
+            <h2 id="questionTitle"></h2>
+          </div>
+          <span class="counter" id="counter"></span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="rating-grid" id="ratingGrid"></div>
+
+        <div class="quiz-actions">
+          <button class="ghost-action" id="backBtn" type="button">上一题</button>
+          <button class="primary-action" id="nextBtn" type="button" disabled>下一题</button>
+        </div>
+      </section>
+
+      <section class="panel result-panel is-hidden" id="resultPanel">
+        <p class="eyebrow">你的味觉人格是</p>
+        <h2 id="resultName"></h2>
+        <div class="type-code" id="resultCode"></div>
+        <p class="result-desc" id="resultDesc"></p>
+
+        <div class="dimension-grid" id="dimensionGrid"></div>
+
+        <button class="primary-action" id="restartBtn" type="button">重新测试</button>
+      </section>
+    </main>
+
+    <script src="./app.js?v=stars-fix"></script>
+  </body>
+</html>

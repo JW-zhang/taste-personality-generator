@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>味觉人格生成器</title>
-    <link rel="stylesheet" href="./styles.css?v=default-stars" />
+    <link rel="stylesheet" href="./styles.css?v=result-qr" />
   </head>
   <body>
     <main class="app-shell">
@@ -51,10 +51,23 @@
 
         <div class="dimension-grid" id="dimensionGrid"></div>
 
+        <div class="qr-card">
+          <div>
+            <strong>扫码打开测试页</strong>
+            <a href="https://jw-zhang.github.io/taste-personality-generator/" target="_blank" rel="noreferrer">
+              jw-zhang.github.io/taste-personality-generator
+            </a>
+          </div>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=https%3A%2F%2Fjw-zhang.github.io%2Ftaste-personality-generator%2F"
+            alt="味觉人格生成器部署网页二维码"
+          />
+        </div>
+
         <button class="primary-action" id="restartBtn" type="button">重新测试</button>
       </section>
     </main>
 
-    <script src="./app.js?v=default-stars"></script>
+    <script src="./app.js?v=result-qr"></script>
   </body>
 </html>

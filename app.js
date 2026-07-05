@@ -309,11 +309,21 @@ const fallbackNames = {
   COPB: "清汤苦瓜修道士",
 };
 
+const typeHints = {
+  食物偏好: "第一部分：具体食材偏好。凭第一反应选择你对这些食物的真实态度。",
+  食物追问: "补充追问：你刚刚给了 0 星，这里看看换一种做法后是否还能抢救。",
+  口味偏好: "第二部分：基础味型偏好。这里判断你更偏向重口、清口还是复杂风味。",
+  搭配接受度: "第三部分：争议搭配接受度。越能接受奇怪组合，越接近混搭型味觉人格。",
+};
+
 const state = {
   flow: [],
-  index: 0,
   answers: {},
 };
+
+function buildDefaultAnswers(flow) {
+  return Object.fromEntries(flow.map((question) => [question.id, 5]));
+}
 
 const introPanel = document.querySelector("#introPanel");
 const quizPanel = document.querySelector("#quizPanel");
@@ -326,7 +336,7 @@ const questionType = document.querySelector("#questionType");
 const questionTitle = document.querySelector("#questionTitle");
 const counter = document.querySelector("#counter");
 const progressBar = document.querySelector("#progressBar");
-const ratingGrid = document.querySelector("#ratingGrid");
+const questionList = document.querySelector("#questionList");
 const resultName = document.querySelector("#resultName");
 const resultCode = document.querySelector("#resultCode");
 const resultDesc = document.querySelector("#resultDesc");
@@ -334,57 +344,80 @@ const dimensionGrid = document.querySelector("#dimensionGrid");
 
 function startQuiz() {
   state.flow = [...questions];
-  state.index = 0;
-  state.answers = {};
+  state.answers = buildDefaultAnswers(state.flow);
   introPanel.classList.add("is-hidden");
   resultPanel.classList.add("is-hidden");
   quizPanel.classList.remove("is-hidden");
-  renderQuestion();
+  renderQuestionList();
 }
 
 function restartQuiz() {
+  state.flow = [];
+  state.answers = {};
+  quizPanel.classList.add("is-hidden");
   resultPanel.classList.add("is-hidden");
   introPanel.classList.remove("is-hidden");
 }
 
-function renderQuestion() {
-  const current = state.flow[state.index];
-  const selected = state.answers[current.id];
-  questionType.textContent = current.type;
-  questionTitle.textContent = current.title;
-  counter.textContent = `${state.index + 1}/${state.flow.length}`;
-  progressBar.style.width = `${((state.index + 1) / state.flow.length) * 100}%`;
-  backBtn.disabled = state.index === 0;
-  nextBtn.disabled = selected === undefined;
-  nextBtn.textContent = state.index === state.flow.length - 1 ? "生成结果" : "下一题";
-
-  ratingGrid.innerHTML = "";
+function renderRatingOptions(question) {
+  const selected = state.answers[question.id];
+  let html = "";
   for (let score = 0; score <= 5; score += 1) {
-    const button = document.createElement("button");
     const stars = score
       ? Array.from({ length: score }, () => "<span aria-hidden=\"true\">★</span>").join("")
       : "0";
-    button.className = "rating-option";
-    button.type = "button";
-    button.dataset.score = String(score);
-    button.setAttribute("aria-label", `${score}星，${ratingLabels[score]}`);
-    if (score === selected) {
-      button.classList.add("is-selected");
-    }
-    button.innerHTML = `
+    const selectedClass = score === selected ? " is-selected" : "";
+    html += `
+    <button
+      class="rating-option${selectedClass}"
+      type="button"
+      data-score="${score}"
+      aria-label="${score}星，${ratingLabels[score]}"
+      aria-pressed="${score === selected}"
+    >
       <span class="stars">${stars}</span>
       <span class="score">${score} 星</span>
       <span class="label">${ratingLabels[score]}</span>
-    `;
-    ratingGrid.appendChild(button);
+    </button>`;
   }
+  return html;
 }
 
-function answerCurrent(score) {
-  const current = state.flow[state.index];
-  state.answers[current.id] = score;
-  syncFollowUp(current, score);
-  renderQuestion();
+function renderQuestionList() {
+  questionType.textContent = "全部题目";
+  questionTitle.textContent = "一次答完你的味觉档案";
+  updateProgress();
+
+  let currentType = "";
+  questionList.innerHTML = "";
+
+  state.flow.forEach((question, index) => {
+    if (question.type !== currentType) {
+      currentType = question.type;
+      const divider = document.createElement("div");
+      divider.className = "question-divider";
+      divider.innerHTML = `
+        <span class="section-kicker">当前题型</span>
+        <strong>${currentType}</strong>
+        <p>${typeHints[currentType] || "继续选择你的真实偏好。"}</p>
+      `;
+      questionList.appendChild(divider);
+    }
+
+    const card = document.createElement("article");
+    card.className = "question-card";
+    card.dataset.questionId = question.id;
+    card.innerHTML = `
+      <div class="question-copy">
+        <span class="question-index">${index + 1}</span>
+        <h3>${question.title}</h3>
+      </div>
+      <div class="rating-grid compact-rating-grid">
+        ${renderRatingOptions(question)}
+      </div>
+    `;
+    questionList.appendChild(card);
+  });
 }
 
 function syncFollowUp(question, score) {
@@ -396,33 +429,38 @@ function syncFollowUp(question, score) {
   const shouldAsk = score === 0;
 
   if (shouldAsk && existingIndex === -1) {
-    state.flow.splice(state.index + 1, 0, question.followUp);
+    const parentIndex = state.flow.findIndex((item) => item.id === question.id);
+    state.flow.splice(parentIndex + 1, 0, question.followUp);
+    state.answers[question.followUp.id] = 5;
   }
 
   if (!shouldAsk && existingIndex !== -1) {
     state.flow.splice(existingIndex, 1);
     delete state.answers[question.followUp.id];
-    if (state.index >= existingIndex) {
-      state.index = Math.max(0, state.index - 1);
-    }
   }
 }
 
-function goNext() {
-  if (state.index === state.flow.length - 1) {
-    showResult();
+function answerQuestion(questionId, score) {
+  const question = state.flow.find((item) => item.id === questionId);
+  if (!question) {
     return;
   }
-  state.index += 1;
-  renderQuestion();
+  state.answers[questionId] = score;
+  syncFollowUp(question, score);
+  renderQuestionList();
 }
 
-function goBack() {
-  if (state.index === 0) {
-    return;
-  }
-  state.index -= 1;
-  renderQuestion();
+function getAnsweredCount() {
+  return state.flow.filter((question) => state.answers[question.id] !== undefined).length;
+}
+
+function updateProgress() {
+  const answered = getAnsweredCount();
+  const total = state.flow.length;
+  counter.textContent = `${answered}/${total}`;
+  progressBar.style.width = total ? `${(answered / total) * 100}%` : "0";
+  nextBtn.disabled = answered !== total;
+  nextBtn.textContent = answered === total ? "生成结果" : `还差 ${total - answered} 题`;
 }
 
 function average(items) {
@@ -508,6 +546,18 @@ function buildDescription(code, scores) {
 }
 
 function showResult() {
+  updateProgress();
+  if (nextBtn.disabled) {
+    const unansweredCard = [...questionList.querySelectorAll(".question-card")].find(
+      (card) => !card.querySelector(".is-selected"),
+    );
+    unansweredCard?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+    return;
+  }
+
   const { code, scores } = getDimensionCode();
   const result = buildDescription(code, scores);
   quizPanel.classList.add("is-hidden");
@@ -529,15 +579,16 @@ function renderDimensions(code) {
   }
 }
 
-ratingGrid.addEventListener("click", (event) => {
+questionList.addEventListener("click", (event) => {
   const button = event.target.closest(".rating-option");
   if (!button) {
     return;
   }
-  answerCurrent(Number(button.dataset.score));
+  const card = button.closest(".question-card");
+  answerQuestion(card.dataset.questionId, Number(button.dataset.score));
 });
 
 startBtn.addEventListener("click", startQuiz);
 restartBtn.addEventListener("click", restartQuiz);
-nextBtn.addEventListener("click", goNext);
-backBtn.addEventListener("click", goBack);
+nextBtn.addEventListener("click", showResult);
+backBtn.addEventListener("click", restartQuiz);

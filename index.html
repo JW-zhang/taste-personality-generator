@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>味觉人格生成器</title>
-    <link rel="stylesheet" href="./styles.css?v=result-qr" />
+    <link rel="stylesheet" href="./styles.css?v=intro-dimensions" />
   </head>
   <body>
     <main class="app-shell">
@@ -19,6 +19,26 @@
         <p class="intro-copy">
           用食物喜好、口味偏向和搭配接受度，生成一份有点荒诞但很认真观察你的味觉人格。默认全是 5 星，只改你特别有意见的题就行。
         </p>
+
+        <div class="dimension-primer" aria-label="味觉人格维度说明">
+          <article>
+            <strong>H / C · 味觉强度</strong>
+            <p><b>H 烈口</b> 偏爱辣、麻、咸、蒜香、烟熏等强刺激；<b>C 清口</b> 偏爱轻盈、干净、可控的味道。</p>
+          </article>
+          <article>
+            <strong>M / O · 搭配边界</strong>
+            <p><b>M 混搭</b> 更能接受争议搭配、奇怪组合；<b>O 正统</b> 更相信食物应该各归各位。</p>
+          </article>
+          <article>
+            <strong>W / P · 怪味耐受</strong>
+            <p><b>W 野菌</b> 能接受发酵、苦味、黏滑、气味强的食物；<b>P 白瓷</b> 偏好安全熟悉、气味温和。</p>
+          </article>
+          <article>
+            <strong>F / B · 风味质感</strong>
+            <p><b>F 酥软</b> 偏甜、脂香、奶香和舒适感；<b>B 锋利</b> 偏酸、苦、鲜、辛香等有棱角的味道。</p>
+          </article>
+        </div>
+
         <button class="primary-action" id="startBtn" type="button">开始测试</button>
       </section>
 
@@ -68,6 +88,6 @@
       </section>
     </main>
 
-    <script src="./app.js?v=result-qr"></script>
+    <script src="./app.js?v=intro-dimensions"></script>
   </body>
 </html>

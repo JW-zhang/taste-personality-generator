@@ -112,6 +112,39 @@ h2 {
   line-height: 1.75;
 }
 
+.dimension-primer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 28px;
+}
+
+.dimension-primer article {
+  min-height: 132px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffaf2;
+  padding: 14px;
+}
+
+.dimension-primer strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--leaf);
+  font-size: 16px;
+}
+
+.dimension-primer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.dimension-primer b {
+  color: var(--ink);
+}
+
 .primary-action,
 .ghost-action {
   min-height: 46px;
@@ -519,6 +552,10 @@ h2 {
 
   .rating-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dimension-primer {
+    grid-template-columns: 1fr;
   }
 
   .question-card {
